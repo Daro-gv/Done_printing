@@ -1,451 +1,312 @@
-import { Link } from '@inertiajs/react';
-import logo from '../images/logo.png';
-import { useLang } from '@/contexts/LangContext';
+import { Link } from "@inertiajs/react";
+import type { FC } from "react";
+import { useLang } from "@/contexts/LangContext";
 
+/* ════════════════════════════════════════
+   TYPES
+════════════════════════════════════════ */
+interface FooterLink {
+  href: string;
+  key:  string;
+}
+
+interface ContactBlock {
+  labelKey: string;
+  valueKey:  string;
+}
+
+/* ════════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════════ */
+const CONTACT_BLOCKS: ContactBlock[] = [
+  { labelKey: "footer.office.label", valueKey: "footer.office.value" },
+  { labelKey: "footer.email.label",  valueKey: "footer.email.value"  },
+  { labelKey: "footer.phone.label",  valueKey: "footer.phone.value"  },
+];
+
+const COMPANY_LINKS: FooterLink[] = [
+  { href: "/about",        key: "footer.company.about"        },
+  { href: "/community",    key: "footer.company.community"    },
+  { href: "/careers",      key: "footer.company.careers"      },
+  { href: "/testimonials", key: "footer.company.testimonials" },
+  { href: "/services",     key: "footer.company.services"     },
+  { href: "/project",      key: "footer.company.project"      },
+];
+
+const QUICK_LINKS: FooterLink[] = [
+  { href: "/contact",   key: "footer.quick.contact"   },
+  { href: "/privacy",   key: "footer.quick.privacy"   },
+  { href: "/faq",       key: "footer.quick.faq"       },
+  { href: "/licensing", key: "footer.quick.licensing" },
+  { href: "/help",      key: "footer.quick.help"      },
+  { href: "/terms",     key: "footer.quick.terms"     },
+];
+
+const SOCIAL_LINKS: FooterLink[] = [
+  { href: "https://facebook.com",  key: "footer.social.facebook"  },
+  { href: "https://twitter.com",   key: "footer.social.twitter"   },
+  { href: "https://linkedin.com",  key: "footer.social.linkedin"  },
+  { href: "https://instagram.com", key: "footer.social.instagram" },
+  { href: "https://pinterest.com", key: "footer.social.pinterest" },
+];
+
+/* ════════════════════════════════════════
+   SUB-COMPONENTS
+════════════════════════════════════════ */
+interface FooterColProps {
+  title:    string;
+  children: React.ReactNode;
+}
+
+const FooterCol: FC<FooterColProps> = ({ title, children }) => (
+  <div className="footer-col">
+    <h4 className="footer-col-title">{title}</h4>
+    {children}
+  </div>
+);
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
 export default function Footer() {
-    const currentYear = new Date().getFullYear();
-    const { t, lang } = useLang();
-    const isKm = lang === 'km';
+  const { t } = useLang();
 
-    // Font + style switches for Khmer mode
-    const ff = isKm ? "'Hanuman', sans-serif" : "'Barlow', sans-serif";
-    const ffc = isKm
-        ? "'Hanuman', sans-serif"
-        : "'Barlow Condensed', sans-serif";
-    const ls = isKm ? '0.5px' : '1px';
-    const tt = isKm ? 'none' : 'uppercase';
+  return (
+    <>
+      <style>{`
+        /* ── Variable fallbacks (Header sets these on :root globally) ── */
+        :root {
+          --f-body:    'Barlow', sans-serif;
+          --f-display: 'Barlow Condensed', sans-serif;
+          --tt:        uppercase;
+          --ls-nav:    2.5px;
+          --lh-body:   1.8;
+          --purple:    #7c3aed;
+          --purple-h:  #6d28d9;
+        }
+        :root[data-lang="km"] {
+          --f-body:    'Noto Sans Khmer', sans-serif;
+          --f-display: 'Noto Sans Khmer', sans-serif;
+          --tt:        none;
+          --ls-nav:    0px;
+          --lh-body:   2;
+        }
 
-    const links = {
-        company: [
-            { href: '/', label: t('nav.home') },
-            { href: '/about', label: t('nav.about') },
-            { href: '/work', label: t('nav.work') },
-            { href: '/new', label: t('nav.new') },
-            { href: '/contact', label: t('nav.contact') },
-        ],
-        services: [
-            {
-                href: '/services/offset',
-                label: isKm ? 'ការបោះពុម្ព Offset' : 'Offset Printing',
-            },
-            {
-                href: '/services/large',
-                label: isKm ? 'ទ្រង់ទ្រាយធំ' : 'Large Format',
-            },
-            {
-                href: '/services/packaging',
-                label: isKm ? 'ស្រោបខ្ចប់' : 'Packaging',
-            },
-            {
-                href: '/services/cards',
-                label: isKm ? 'ប័ណ្ណអាជីវកម្ម' : 'Business Cards',
-            },
-            {
-                href: '/services/brochures',
-                label: isKm ? 'ខិត្តប័ណ្ណ' : 'Brochures',
-            },
-            { href: '/services/ads', label: isKm ? 'ការផ្សាយ' : 'Advertising' },
-        ],
-        contact: [
-            {
-                icon: 'bi-geo-alt-fill',
-                label: t('footer.addr'),
-                color: '#00B4D8',
-            },
-            {
-                icon: 'bi-telephone-fill',
-                label: '+855 23 123 456',
-                color: '#E91E8C',
-            },
-            {
-                icon: 'bi-envelope-fill',
-                label: 'hello@doneprinting.com.kh',
-                color: '#FFD600',
-            },
-            {
-                icon: 'bi-clock-fill',
-                label: t('footer.hours'),
-                color: '#00B4D8',
-            },
-        ],
-    };
+        /* ════ FOOTER SHELL ════ */
+        .footer-wrap {
+          background: #080620;
+          font-family: var(--f-body);
+          color: #fff;
+          border-top: 1px solid rgba(124,58,237,0.15);
+        }
 
-    const socials = [
-        { href: '#', label: 'Facebook', icon: 'bi-facebook' },
-        { href: '#', label: 'Instagram', icon: 'bi-instagram' },
-        { href: '#', label: 'TikTok', icon: 'bi-tiktok' },
-        { href: '#', label: 'WhatsApp', icon: 'bi-whatsapp' },
-    ];
+        /* ════ MAIN GRID ════ */
+        .footer-main {
+          max-width: 1400px; margin: 0 auto;
+          padding: 80px 48px 72px;
+          display: grid;
+          grid-template-columns: 300px 1fr 1fr 1fr;
+          gap: 48px;
+          align-items: start;
+        }
 
-    return (
-        <>
-            <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&family=Hanuman:wght@400;700;900&display=swap');
+        /* ════ CONTACT CARD ════ */
+        .footer-contact-card {
+          background: var(--purple);
+          border-radius: 16px;
+          padding: 36px 32px;
+          display: flex; flex-direction: column; gap: 24px;
+        }
+        .footer-contact-block { display: flex; flex-direction: column; gap: 5px; }
+        .footer-contact-label {
+          font-family: var(--f-display);
+          font-weight: 700; font-size: 11px;
+          text-transform: var(--tt); letter-spacing: var(--ls-nav);
+          color: rgba(255,255,255,0.6);
+        }
+        .footer-contact-value {
+          font-family: var(--f-body);
+          font-size: 15px; font-weight: 500;
+          color: #fff; line-height: var(--lh-body);
+        }
 
-                :root {
-                    --magenta:    #E91E8C;
-                    --cyan:       #00B4D8;
-                    --yellow:     #FFD600;
-                    --black:      #080808;
-                    --surface:    #0f0f0f;
-                    --surface2:   #161616;
-                    --silver:     #C0C0C0;
-                    --silver-dim: #666666;
-                }
+        /* ════ LINK COLUMNS ════ */
+        .footer-col { display: flex; flex-direction: column; }
+        .footer-col-title {
+          font-family: var(--f-body);
+          font-weight: 700; font-size: 17px;
+          color: #fff; margin: 0 0 24px;
+          letter-spacing: 0.2px;
+        }
+        .footer-col-links { display: flex; flex-direction: column; }
+        .footer-col-links a {
+          font-family: var(--f-body);
+          font-size: 15px; font-weight: 400;
+          color: rgba(255,255,255,0.45);
+          text-decoration: none;
+          padding: 7px 0;
+          transition: color 0.2s, padding-left 0.2s;
+          display: block;
+        }
+        .footer-col-links a:hover { color: #fff; padding-left: 6px; }
 
-                .site-footer {
-                    position: relative;
-                    background: var(--surface);
-                    border-top: 1px solid rgba(255,255,255,0.06);
-                    overflow: hidden;
-                    font-family: ${ff};
-                }
+        /* ════ SOCIAL ════ */
+        .footer-social-desc {
+          font-family: var(--f-body);
+          font-size: 14px; line-height: var(--lh-body);
+          color: rgba(255,255,255,0.45);
+          margin-bottom: 20px; max-width: 260px;
+        }
+        .footer-social-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .footer-social-btn {
+          font-family: var(--f-display);
+          font-weight: 700; font-size: 11px;
+          text-transform: var(--tt); letter-spacing: var(--ls-nav);
+          color: rgba(255,255,255,0.65);
+          text-decoration: none;
+          border: 1px solid rgba(255,255,255,0.18);
+          border-radius: 20px;
+          padding: 9px 18px;
+          transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+          display: inline-block;
+        }
+        .footer-social-btn:hover {
+          background: var(--purple);
+          border-color: var(--purple);
+          color: #fff; transform: translateY(-1px);
+        }
 
-                .footer-watermark {
-                    position: absolute;
-                    bottom: -40px; right: -20px;
-                    font-family: 'Bebas Neue', sans-serif;
-                    font-size: clamp(100px, 18vw, 260px);
-                    color: rgba(255,255,255,0.022);
-                    line-height: 1; pointer-events: none; user-select: none;
-                    letter-spacing: 8px; white-space: nowrap;
-                }
+        /* ════ BOTTOM BAR ════ */
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.08); }
+        .footer-bottom-inner {
+          max-width: 1400px; margin: 0 auto;
+          padding: 24px 48px;
+          display: flex; align-items: center;
+          justify-content: space-between; gap: 20px;
+        }
+        .footer-logo {
+          display: flex; align-items: center; gap: 12px;
+          text-decoration: none; flex-shrink: 0;
+        }
+        .footer-logo img {
+          height: 36px; width: auto;
+          object-fit: contain; display: block;
+        }
+        .footer-logo-divider {
+          width: 1px; height: 20px;
+          background: rgba(255,255,255,0.2); flex-shrink: 0;
+        }
+        .footer-logo-tagline {
+          font-family: var(--f-body);
+          font-size: 14px; color: rgba(255,255,255,0.4); font-weight: 400;
+        }
+        .footer-copy {
+          font-family: var(--f-body);
+          font-size: 13px; color: rgba(255,255,255,0.35);
+          text-align: right; line-height: 1.6;
+        }
+        .footer-copy strong { color: rgba(255,255,255,0.7); font-weight: 600; }
 
-                .footer-cmyk-bar { display: flex; height: 3px; width: 100%; }
-                .footer-cmyk-bar span { flex: 1; display: block; }
+        /* ════ RESPONSIVE ════ */
+        @media (max-width: 1100px) {
+          .footer-main {
+            grid-template-columns: 1fr 1fr;
+            gap: 40px; padding: 64px 40px 56px;
+          }
+          .footer-contact-card { grid-column: span 2; max-width: 440px; }
+        }
+        @media (max-width: 768px) {
+          .footer-main {
+            grid-template-columns: 1fr 1fr;
+            padding: 52px 24px 44px; gap: 32px;
+          }
+          .footer-contact-card { grid-column: span 2; max-width: 100%; }
+          .footer-bottom-inner {
+            padding: 20px 24px;
+            flex-direction: column; align-items: flex-start; gap: 12px;
+          }
+          .footer-copy { text-align: left; }
+        }
+        @media (max-width: 540px) {
+          .footer-main {
+            grid-template-columns: 1fr;
+            padding: 40px 20px 36px;
+          }
+          .footer-contact-card { grid-column: span 1; }
+          .footer-bottom-inner { padding: 18px 20px; }
+          .footer-col-title    { font-size: 15px; margin-bottom: 18px; }
+          .footer-social-desc  { max-width: 100%; }
+        }
+      `}</style>
 
-                .footer-main {
-                    max-width: 1300px; margin: 0 auto;
-                    padding: 72px 40px 60px;
-                    display: grid;
-                    grid-template-columns: 2fr 1fr 1fr 1.4fr;
-                    gap: 56px;
-                }
+      <footer className="footer-wrap">
 
-                .footer-logo { display: inline-block; margin-bottom: 24px; }
-                .footer-logo img {
-                    height: 80px; width: auto; display: block;
-                    filter: drop-shadow(0 0 10px rgba(233,30,140,0.25));
-                    transition: filter 0.3s ease;
-                }
-                .footer-logo:hover img {
-                    filter: drop-shadow(0 0 18px rgba(233,30,140,0.55))
-                            drop-shadow(0 0 36px rgba(0,180,216,0.3));
-                }
+        {/* ════ MAIN GRID ════ */}
+        <div className="footer-main">
 
-                .footer-tagline {
-                    font-family: ${ffc};
-                    font-size: ${isKm ? '14px' : '15px'};
-                    letter-spacing: ${isKm ? '0.5px' : '1.5px'};
-                    line-height: 1.65;
-                    color: var(--silver-dim); max-width: 280px; margin: 0 0 32px;
-                }
+          {/* Contact card */}
+          <div className="footer-contact-card">
+            {CONTACT_BLOCKS.map(({ labelKey, valueKey }) => (
+              <div className="footer-contact-block" key={labelKey}>
+                <span className="footer-contact-label">{t(labelKey)}</span>
+                <span className="footer-contact-value">{t(valueKey)}</span>
+              </div>
+            ))}
+          </div>
 
-                .footer-socials { display: flex; gap: 10px; flex-wrap: wrap; }
+          {/* Our Company */}
+          <FooterCol title={t("footer.company")}>
+            <div className="footer-col-links">
+              {COMPANY_LINKS.map(({ href, key }) => (
+                <Link key={key} href={href}>{t(key)}</Link>
+              ))}
+            </div>
+          </FooterCol>
 
-                .social-btn {
-                    display: inline-flex; align-items: center; justify-content: center;
-                    width: 38px; height: 38px;
-                    font-size: 16px;
-                    text-decoration: none; color: var(--silver-dim);
-                    border: 1px solid rgba(255,255,255,0.1);
-                    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-                    transition: color 0.25s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
-                }
-                .social-btn:hover {
-                    color: #000; border-color: transparent;
-                    background: linear-gradient(135deg, var(--cyan), var(--magenta));
-                    box-shadow: 0 4px 16px rgba(233,30,140,0.4);
-                }
+          {/* Quick Links */}
+          <FooterCol title={t("footer.quicklinks")}>
+            <div className="footer-col-links">
+              {QUICK_LINKS.map(({ href, key }) => (
+                <Link key={key} href={href}>{t(key)}</Link>
+              ))}
+            </div>
+          </FooterCol>
 
-                .footer-col-title {
-                    font-family: ${ffc};
-                    font-weight: 700;
-                    font-size: ${isKm ? '13px' : '11px'};
-                    letter-spacing: ${isKm ? '0.5px' : '4px'};
-                    text-transform: ${tt};
-                    color: var(--magenta);
-                    margin: 0 0 24px;
-                    display: flex; align-items: center; gap: 8px;
-                }
-                .footer-col-title::before {
-                    content: ''; display: inline-block;
-                    width: 20px; height: 2px; background: var(--magenta); flex-shrink: 0;
-                }
+          {/* Social Media */}
+          <FooterCol title={t("footer.social")}>
+            <p className="footer-social-desc">{t("footer.social.desc")}</p>
+            <div className="footer-social-grid">
+              {SOCIAL_LINKS.map(({ href, key }) => (
+                <a
+                  key={key}
+                  href={href}
+                  className="footer-social-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t(key)}
+                </a>
+              ))}
+            </div>
+          </FooterCol>
 
-                .footer-nav {
-                    list-style: none; margin: 0; padding: 0;
-                    display: flex; flex-direction: column; gap: 4px;
-                }
-                .footer-nav-link {
-                    display: inline-flex; align-items: center; gap: 8px;
-                    text-decoration: none;
-                    font-family: ${ffc};
-                    font-size: ${isKm ? '14px' : '15px'};
-                    font-weight: 600;
-                    letter-spacing: ${ls};
-                    text-transform: ${tt};
-                    color: var(--silver-dim);
-                    padding: 5px 0; transition: color 0.2s, padding-left 0.25s;
-                }
-                .footer-nav-link::before {
-                    content: ''; display: inline-block;
-                    width: 0; height: 1px; background: var(--cyan);
-                    transition: width 0.25s; flex-shrink: 0;
-                }
-                .footer-nav-link:hover { color: white; }
-                .footer-nav-link:hover::before { width: 14px; }
+        </div>
 
-                .footer-contact-list {
-                    list-style: none; margin: 0; padding: 0;
-                    display: flex; flex-direction: column; gap: 16px;
-                }
-                .footer-contact-item {
-                    display: flex; align-items: flex-start; gap: 12px;
-                    font-family: ${ff}; font-size: 13px;
-                    line-height: 1.5; color: var(--silver-dim);
-                }
-                .footer-contact-icon {
-                    font-size: 15px; flex-shrink: 0; margin-top: 1px;
-                    width: 22px; text-align: center;
-                }
+        {/* ════ BOTTOM BAR ════ */}
+        <div className="footer-bottom">
+          <div className="footer-bottom-inner">
+            <Link href="/" className="footer-logo" aria-label="Creatv – home">
+              <img src="/flage/logo.png" alt="Creatv" />
+              <span className="footer-logo-divider" aria-hidden="true" />
+              <span className="footer-logo-tagline">{t("footer.tagline")}</span>
+            </Link>
+            <p className="footer-copy">
+              {t("footer.copy")} <strong>{t("footer.copy.by")}</strong>. {t("footer.copy.end")}
+            </p>
+          </div>
+        </div>
 
-                .footer-cta-strip {
-                    max-width: 1300px; margin: 0 auto; padding: 0 40px 56px;
-                }
-                .footer-cta-inner {
-                    border: 1px solid rgba(255,255,255,0.06);
-                    background: var(--surface2);
-                    padding: 36px 48px;
-                    display: flex; align-items: center;
-                    justify-content: space-between; gap: 24px; flex-wrap: wrap;
-                    position: relative; overflow: hidden;
-                    clip-path: polygon(16px 0%, 100% 0%, calc(100% - 16px) 100%, 0% 100%);
-                }
-                .footer-cta-inner::before {
-                    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-                    background: linear-gradient(180deg, var(--cyan), var(--magenta), var(--yellow));
-                }
-                .footer-cta-text {
-                    font-family: 'Bebas Neue', sans-serif;
-                    font-size: clamp(22px, 3vw, 32px); letter-spacing: 2px;
-                    color: white; line-height: 1;
-                }
-                .footer-cta-text span {
-                    background: linear-gradient(90deg, var(--cyan), var(--magenta));
-                    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-                    background-clip: text; margin-left: 10px;
-                }
-                .footer-cta-btn {
-                    position: relative; display: inline-flex; align-items: center; gap: 10px;
-                    font-family: ${ffc};
-                    font-weight: 700;
-                    font-size: 14px;
-                    letter-spacing: ${isKm ? '0.5px' : '3px'};
-                    text-transform: ${tt};
-                    text-decoration: none; color: #000;
-                    padding: 13px 32px;
-                    background: linear-gradient(135deg, var(--cyan), var(--magenta));
-                    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
-                    white-space: nowrap; overflow: hidden;
-                    transition: transform 0.3s, box-shadow 0.3s; flex-shrink: 0;
-                }
-                .footer-cta-btn::after {
-                    content: ''; position: absolute; inset: 0;
-                    background: linear-gradient(135deg, var(--magenta), var(--yellow));
-                    opacity: 0; transition: opacity 0.3s;
-                }
-                .footer-cta-btn > * { position: relative; z-index: 1; }
-                .footer-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(233,30,140,0.5); }
-                .footer-cta-btn:hover::after { opacity: 1; }
-
-                .footer-bottom {
-                    border-top: 1px solid rgba(255,255,255,0.05);
-                    padding: 22px 40px;
-                    max-width: 1300px; margin: 0 auto;
-                    display: flex; align-items: center;
-                    justify-content: space-between; gap: 16px; flex-wrap: wrap;
-                }
-                .footer-copy {
-                    font-family: ${ffc};
-                    font-size: 12px;
-                    letter-spacing: ${isKm ? '0.5px' : '2px'};
-                    text-transform: ${tt};
-                    color: #3a3a3a;
-                }
-                .footer-copy strong { color: #555; font-weight: 700; }
-
-                .footer-dots { display: flex; align-items: center; gap: 5px; }
-                .footer-dot { width: 7px; height: 7px; border-radius: 50%; display: block; }
-
-                @media (max-width: 1024px) {
-                    .footer-main { grid-template-columns: 1fr 1fr; gap: 48px; }
-                    .footer-brand { grid-column: 1 / -1; }
-                }
-                @media (max-width: 640px) {
-                    .footer-main { grid-template-columns: 1fr; padding: 56px 24px 40px; gap: 40px; }
-                    .footer-brand { grid-column: auto; }
-                    .footer-cta-strip { padding: 0 24px 44px; }
-                    .footer-cta-inner { flex-direction: column; align-items: flex-start; padding: 28px 32px; }
-                    .footer-bottom { flex-direction: column; align-items: center; text-align: center; padding: 22px 24px; }
-                }
-            `}</style>
-
-            <footer className="site-footer" role="contentinfo">
-                <div className="footer-watermark" aria-hidden="true">
-                    DONE
-                </div>
-
-                <div className="footer-cmyk-bar" aria-hidden="true">
-                    <span style={{ background: '#00B4D8' }} />
-                    <span style={{ background: '#E91E8C' }} />
-                    <span style={{ background: '#FFD600' }} />
-                    <span style={{ background: '#1a1a1a' }} />
-                </div>
-
-                <div className="footer-main">
-                    {/* Brand */}
-                    <div className="footer-brand">
-                        <Link
-                            href="/"
-                            className="footer-logo"
-                            aria-label="Done Printing House – Home"
-                        >
-                            <img
-                                src={logo}
-                                alt="Done Printing House & Advertising"
-                            />
-                        </Link>
-                        <p className="footer-tagline">{t('footer.tagline')}</p>
-                        <div
-                            className="footer-socials"
-                            role="list"
-                            aria-label="Social media"
-                        >
-                            {socials.map((s) => (
-                                <a
-                                    key={s.label}
-                                    href={s.href}
-                                    className="social-btn"
-                                    aria-label={s.label}
-                                    role="listitem"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <i
-                                        className={`bi ${s.icon}`}
-                                        aria-hidden="true"
-                                    />
-                                </a>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Company Links */}
-                    <div>
-                        <h3 className="footer-col-title">
-                            {t('footer.company')}
-                        </h3>
-                        <ul className="footer-nav" role="list">
-                            {links.company.map((l) => (
-                                <li key={l.href}>
-                                    <Link
-                                        href={l.href}
-                                        className="footer-nav-link"
-                                    >
-                                        {l.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Services Links */}
-                    <div>
-                        <h3 className="footer-col-title">
-                            {t('footer.services')}
-                        </h3>
-                        <ul className="footer-nav" role="list">
-                            {links.services.map((l) => (
-                                <li key={l.href}>
-                                    <Link
-                                        href={l.href}
-                                        className="footer-nav-link"
-                                    >
-                                        {l.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Contact Info */}
-                    <div>
-                        <h3 className="footer-col-title">
-                            {t('footer.touch')}
-                        </h3>
-                        <ul className="footer-contact-list" role="list">
-                            {links.contact.map((c) => (
-                                <li
-                                    key={c.label}
-                                    className="footer-contact-item"
-                                >
-                                    <i
-                                        className={`bi ${c.icon} footer-contact-icon`}
-                                        style={{ color: c.color }}
-                                        aria-hidden="true"
-                                    />
-                                    <span>{c.label}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-
-                {/* CTA Strip */}
-                <div className="footer-cta-strip">
-                    <div className="footer-cta-inner">
-                        <div className="footer-cta-text">
-                            {t('footer.cta')}
-                            <span>{t('footer.cta.accent')}</span>
-                        </div>
-                        <Link href="/contact" className="footer-cta-btn">
-                            <span>{t('footer.cta.btn')}</span>
-                            <i
-                                className="bi bi-arrow-right"
-                                aria-hidden="true"
-                            />
-                        </Link>
-                    </div>
-                </div>
-
-                {/* Bottom Bar */}
-                <div className="footer-bottom">
-                    <span className="footer-copy">
-                        &copy; {currentYear}{' '}
-                        <strong>Done Printing House &amp; Advertising</strong>.{' '}
-                        {t('footer.copy')}
-                    </span>
-                    <div className="footer-dots" aria-hidden="true">
-                        <span
-                            className="footer-dot"
-                            style={{ background: '#00B4D8' }}
-                        />
-                        <span
-                            className="footer-dot"
-                            style={{ background: '#E91E8C' }}
-                        />
-                        <span
-                            className="footer-dot"
-                            style={{ background: '#FFD600' }}
-                        />
-                        <span
-                            className="footer-dot"
-                            style={{ background: '#333' }}
-                        />
-                    </div>
-                </div>
-            </footer>
-        </>
-    );
+      </footer>
+    </>
+  );
 }
